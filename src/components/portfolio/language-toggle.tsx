@@ -6,7 +6,7 @@ type LanguageToggleProps = Readonly<{
   onChange: (locale: Locale) => void;
 }>;
 
-const locales: Locale[] = ["zh", "en"];
+const locales: Locale[] = ["zh-Hant", "zh", "en"];
 
 export function LanguageToggle({
   locale,
@@ -34,7 +34,7 @@ export function LanguageToggle({
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
               }`}
             >
-              {language}
+              {{ "zh-Hant": "繁", zh: "简", en: "EN" }[language]}
             </button>
           );
         })}

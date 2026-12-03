@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Asterisk,
@@ -13,7 +13,6 @@ import {
   DownloadSimple,
   EnvelopeSimple,
   FileText,
-  Globe,
   LinkedinLogo,
   MagicWand,
   MediumLogo,
@@ -21,7 +20,9 @@ import {
   ThreadsLogo,
   X,
 } from "@phosphor-icons/react";
-import { portfolioContent } from "@/data/portfolio-content";
+import { type Locale, portfolioContent } from "@/data/portfolio-content";
+import { LanguageToggle } from "@/components/portfolio/language-toggle";
+import { persistLocale, readStoredLocale } from "@/lib/i18n";
 import { PhotoCarousel } from "@/components/portfolio/photo-carousel";
 
 type CardProps = Readonly<{
@@ -55,7 +56,7 @@ type ProjectCardProps = Readonly<{
   index: string;
   title: string;
   subtitle?: string;
-  language?: "en" | "zh";
+  language?: Locale;
   icon: ReactNode;
   href?: string;
   className?: string;
@@ -85,14 +86,17 @@ type PlaygroundProject = Readonly<{
   subtitle: {
     en: string;
     zh: string;
+    "zh-Hant": string;
   };
   modalSubtitle: {
     en: string;
     zh: string;
+    "zh-Hant": string;
   };
   overview: {
     en: string;
     zh: string;
+    "zh-Hant": string;
   };
   tools?: string[];
   posterSrc: string;
@@ -111,14 +115,17 @@ const playgroundProjects: PlaygroundProject[] = [
     subtitle: {
       en: "Language",
       zh: "语言学习",
+      "zh-Hant": "語言學習",
     },
     modalSubtitle: {
       en: "Language Learning",
       zh: "语言学习",
+      "zh-Hant": "語言學習",
     },
     overview: {
       en: "An iPod-inspired shadowing app for commutes and walks: bring your own content, turn the wheel, and repeat after every sentence, right from the lock screen.",
       zh: "一款受 iPod 启发的跟读应用，适合通勤和散步：导入自己的内容、转动滚轮，并在锁屏界面逐句跟读。",
+      "zh-Hant": "一款受 iPod 啟發的跟讀應用程式，適合通勤和散步：匯入自己的內容、轉動滾輪，並在鎖定畫面逐句跟讀。",
     },
     tools: ["Claude", "Xcode", "SwiftUI"],
     posterSrc: "/playground/posters/loopod-first-frame.jpg",
@@ -135,14 +142,17 @@ const playgroundProjects: PlaygroundProject[] = [
     subtitle: {
       en: "Language",
       zh: "语言学习",
+      "zh-Hant": "語言學習",
     },
     modalSubtitle: {
       en: "Language Learning",
       zh: "语言学习",
+      "zh-Hant": "語言學習",
     },
     overview: {
       en: "Master languages through bilingual videos and audio-enhanced reading.",
       zh: "透过双语影片与语音强化阅读来精通语言。",
+      "zh-Hant": "透過雙語影片與語音強化閱讀來精通語言。",
     },
     tools: ["Codex", "Stitch", "Vercel"],
     posterSrc: "/playground/posters/ai-bento-portfolio-lab-first-frame.jpg",
@@ -159,14 +169,17 @@ const playgroundProjects: PlaygroundProject[] = [
     subtitle: {
       en: "Trip",
       zh: "旅游规划",
+      "zh-Hant": "旅遊規劃",
     },
     modalSubtitle: {
       en: "Trip Planner",
       zh: "旅游规划",
+      "zh-Hant": "旅遊規劃",
     },
     overview: {
       en: "Transform social media content into ready-to-go itineraries.",
       zh: "将社群内容转化为随时可出发的旅游行程。",
+      "zh-Hant": "將社群內容轉化為隨時可出發的旅遊行程。",
     },
     tools: ["Codex", "Stitch", "Variant"],
     posterSrc: "/playground/posters/pinsight-first-frame.jpg",
@@ -183,14 +196,17 @@ const playgroundProjects: PlaygroundProject[] = [
     subtitle: {
       en: "Wellness",
       zh: "自我照护与健康",
+      "zh-Hant": "自我照護與健康",
     },
     modalSubtitle: {
       en: "Self-care & Wellness",
       zh: "自我照护与健康",
+      "zh-Hant": "自我照護與健康",
     },
     overview: {
       en: "A self-care app where each daily habit becomes one puzzle piece of a more beautiful self.",
       zh: "一款自我照护应用，让每天的微小习惯都成为拼出更美好自己的其中一块拼图。",
+      "zh-Hant": "一款自我照護應用程式，讓每天的微小習慣都成為拼出更美好自己的其中一塊拼圖。",
     },
     tools: ["v0", "Codex", "Claude"],
     posterSrc: "/playground/posters/tiny-rituals-first-frame.jpg",
@@ -431,7 +447,7 @@ function ProjectCard({
             {subtitle ? (
               <span
                 className={`project-card-caption-subtitle ${
-                  language === "zh" ? "project-card-caption-subtitle--zh" : ""
+                  language !== "en" ? "project-card-caption-subtitle--zh" : ""
                 }`}
               >
                 {subtitle}
@@ -446,7 +462,7 @@ function ProjectCard({
 }
 
 export function PortfolioPage() {
-  const [language, setLanguage] = useState<"en" | "zh">("en");
+  const [language, setLanguage] = useState<Locale>("en");
   const [introReady, setIntroReady] = useState(false);
   const [shanghaiTime, setShanghaiTime] = useState<string | null>(null);
   const [activePlaygroundProjectId, setActivePlaygroundProjectId] = useState<string | null>(null);
@@ -465,6 +481,7 @@ export function PortfolioPage() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       setIntroReady(true);
+      setLanguage(readStoredLocale());
     });
 
     return () => window.cancelAnimationFrame(frame);
@@ -510,41 +527,35 @@ export function PortfolioPage() {
     };
   }, [activePlaygroundProject]);
 
+  useEffect(() => {
+    document.documentElement.lang = language === "zh" ? "zh-Hans" : language;
+  }, [language]);
+
+  function changeLanguage(locale: Locale) {
+    persistLocale(locale);
+    setLanguage(locale);
+  }
+
   const introCopy =
     language === "en"
       ? "Designing with systemic thinking and agility across multi-platform experiences and cross-functional teams."
-      : "结合系统化思维与敏捷学习力，专注于跨平台设计与高效协作。";
+      : language === "zh-Hant" ? "結合系統化思維與敏捷學習力，專注於跨平台設計與高效協作。" : "结合系统化思维与敏捷学习力，专注于跨平台设计与高效协作。";
 
   const displayName = "Vicky Chang";
-  const roleLabel = language === "en" ? "UX/UI Designer" : "UX/UI 设计师";
+  const roleLabel = language === "en" ? "UX/UI Designer" : language === "zh-Hant" ? "UX/UI 設計師" : "UX/UI 设计师";
   const aiLabsLabel =
     language === "en"
       ? { firstLine: "AI", secondLine: "Labs" }
-      : { firstLine: "AI", secondLine: "实验室" };
-  const modalOverviewLabel = language === "en" ? "Overview" : "作品介绍";
-  const modalToolsLabel = language === "en" ? "Software Tools" : "软件工具";
+      : { firstLine: "AI", secondLine: language === "zh-Hant" ? "實驗室" : "实验室" };
+  const modalOverviewLabel = language === "en" ? "Overview" : language === "zh-Hant" ? "作品介紹" : "作品介绍";
+  const modalToolsLabel = language === "en" ? "Software Tools" : language === "zh-Hant" ? "軟體工具" : "软件工具";
   const modalSectionLabelClass =
     language === "en"
       ? "text-[11px] font-bold uppercase tracking-[0.2em] text-white/42"
       : "text-[13px] font-semibold tracking-[0.08em] text-white/46";
 
-  const languageButton = useMemo(
-    () => (
-        <button
-          type="button"
-          onClick={() => setLanguage((current) => (current === "en" ? "zh" : "en"))}
-          className="cursor-pointer rounded-full border border-white/50 bg-white/10 px-3 py-2 text-white drop-shadow-md backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-[#f93b38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/85 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f93b38]"
-          aria-label={language === "en" ? "Switch to Chinese" : "Switch to English"}
-        >
-        <span className="flex items-center justify-center gap-1.5">
-          <Globe size={18} weight="regular" />
-          <span className="text-[14px] font-black leading-none">
-            {language === "en" ? "中" : "EN"}
-          </span>
-        </span>
-      </button>
-    ),
-    [language],
+  const languageButton = (
+    <LanguageToggle locale={language} label={content.labels.language} onChange={changeLanguage} />
   );
 
   return (
@@ -692,7 +703,7 @@ export function PortfolioPage() {
           <ProjectCard
             index="Smart Hardware"
             title="Bonfire OS 7.0"
-            subtitle={language === "zh" ? "智能硬件" : "Smart Hardware"}
+            subtitle={language === "en" ? "Smart Hardware" : language === "zh-Hant" ? "智慧硬體" : "智能硬件"}
             language={language}
             icon={<Cube size={18} weight="fill" />}
             href="/work/bonfire-os-7-0"
@@ -709,7 +720,7 @@ export function PortfolioPage() {
           <ProjectCard
             index="Project 02"
             title="Simppl"
-            subtitle={language === "zh" ? "手机应用" : "Mobile App"}
+            subtitle={language === "en" ? "Mobile App" : language === "zh-Hant" ? "手機應用程式" : "手机应用"}
             language={language}
             icon={<DeviceMobile size={18} weight="fill" />}
             href="/work/design-simppl"
@@ -727,7 +738,7 @@ export function PortfolioPage() {
           <ProjectCard
             index="Project 03"
             title="Cartify"
-            subtitle={language === "zh" ? "网页插件" : "Web Plugin"}
+            subtitle={language === "en" ? "Web Plugin" : language === "zh-Hant" ? "網頁外掛" : "网页插件"}
             language={language}
             icon={<PaintBrush size={18} weight="fill" />}
             href="/work/design-cartify"
@@ -783,10 +794,10 @@ export function PortfolioPage() {
             >
               <span
                 className={`mb-1 block font-bold uppercase tracking-[0.2em] text-[#F25430]/55 ${
-                  language === "zh" ? "text-sm" : "text-xs"
+                  language !== "en" ? "text-sm" : "text-xs"
                 }`}
               >
-                {language === "zh" ? "离线日常" : "Off Screen"}
+                {language === "en" ? "Off Screen" : language === "zh-Hant" ? "離線日常" : "离线日常"}
               </span>
               <div className="flex gap-3 text-[24px]">
                 <span
@@ -826,10 +837,10 @@ export function PortfolioPage() {
             >
               <span
                 className={`mb-1 block font-bold uppercase tracking-[0.2em] text-[#F25430]/55 ${
-                  language === "zh" ? "text-sm" : "text-xs"
+                  language !== "en" ? "text-sm" : "text-xs"
                 }`}
               >
-                {language === "zh" ? "上海" : "Shanghai"}
+                {language === "en" ? "Shanghai" : "上海"}
               </span>
               <div suppressHydrationWarning className="gradient-static text-3xl font-extrabold">
                 {shanghaiTime ?? "--:--"}

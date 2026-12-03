@@ -1,10 +1,10 @@
 import type { Locale } from "@/data/portfolio-content";
 
-export const DEFAULT_LOCALE: Locale = "zh";
+export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_STORAGE_KEY = "portfolio-locale";
 
 export function isLocale(value: string | null): value is Locale {
-  return value === "zh" || value === "en";
+  return value === "en" || value === "en";
 }
 
 export function readStoredLocale(): Locale {

@@ -1,7 +1,8 @@
-export type Locale = "zh" | "en";
+export type Locale = "zh" | "zh-Hant" | "en";
 
 type LocalizedText = {
   zh: string;
+  "zh-Hant": string;
   en: string;
 };
 
@@ -118,6 +119,7 @@ const lifePhotos: PhotoItem[] = driveLifePhotoIds.map((id, index) => {
     src: drivePhotoSrc(id),
     alt: {
       zh: `生活攝影輪播照片 ${order}`,
+      "zh-Hant": `生活攝影輪播照片 ${order}`,
       en: `Life photo ${order}.`,
     },
   };
@@ -144,12 +146,13 @@ const catPhotos: PhotoItem[] = driveCatPhotoIds.map((id, index) => {
     src: drivePhotoSrc(id),
     alt: {
       zh: `貓咪輪播照片 ${order}`,
+      "zh-Hant": `貓咪輪播照片 ${order}`,
       en: `Cat photo ${order}.`,
     },
   };
 });
 
-export const portfolioContent: Record<Locale, PortfolioContent> = {
+const baseContent: Record<"zh" | "en", PortfolioContent> = {
   zh: {
     profile: {
       name: "Vicky Chang",
@@ -395,5 +398,13 @@ export const portfolioContent: Record<Locale, PortfolioContent> = {
       mailBody:
         "Hi Vicky,\n\nI found your portfolio and would love to connect about a project.\n\n",
     },
+  },
+};
+
+export const portfolioContent: Record<Locale, PortfolioContent> = {
+  ...baseContent,
+  "zh-Hant": {
+    ...baseContent.zh,
+    labels: { ...baseContent.zh.labels, resume: "履歷" },
   },
 };
