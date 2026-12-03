@@ -23,12 +23,12 @@ export function LanguageToggle({ locale, label, onChange }: LanguageToggleProps)
       type="button"
       onClick={() => onChange(nextLocale)}
       className="cursor-pointer rounded-full border border-white/50 bg-white/10 px-3 py-2 text-white drop-shadow-md backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-[#f93b38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/85 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f93b38]"
-      aria-label={`${label}: ${localeNames[nextLocale]}`}
+      aria-label={`${label}: ${localeNames[locale]}`}
     >
       <span className="flex items-center justify-center gap-1.5">
         <Globe size={18} weight="regular" />
         <span className="text-[14px] font-black leading-none">
-          {localeLabels[nextLocale]}
+          {localeLabels[locale]}
         </span>
       </span>
     </button>
